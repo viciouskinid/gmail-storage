@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudShelf</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--tx:#14202b;--mut:#5f6f7e;--bd:#d6dde5;--ac:#0f766e;--bad:#b42318;--c0:#0f766e;--c1:#3b5bdb;--c2:#c2410c;--c3:#7e3fb8;--c4:#a16207}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1720;--card:#18222d;--tx:#e6edf3;--mut:#8b9cad;--bd:#2a3744;--ac:#2dd4bf;--bad:#ff8a7a;--c0:#2dd4bf;--c1:#7c9cff;--c2:#fb923c;--c3:#c084fc;--c4:#facc15}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:20px 24px 12px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:22px;letter-spacing:-.02em}.mut{color:var(--mut)}
+#pool{margin:0 24px 16px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bd);margin:8px 0}.bar i{display:block;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.legend span{display:flex;gap:6px;align-items:center}.dot{width:10px;height:10px;border-radius:50%}
+main{margin:0 24px 40px;background:var(--card);border:1px solid var(--bd);border-radius:10px;min-height:300px}
+.tools{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;padding:6px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}button.p{background:var(--ac);color:var(--card);border-color:var(--ac)}button.d{color:var(--bad)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input{font:inherit;padding:6px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);width:min(420px,100%)}
+.crumbs{flex:1;min-width:140px}.crumbs a{color:var(--ac);cursor:pointer}
+table{width:100%;border-collapse:collapse}td{padding:9px 16px;border-bottom:1px solid var(--bd);vertical-align:middle}
+td.n{word-break:break-word}td.a{text-align:right;white-space:nowrap}td.a button{padding:3px 8px;font-size:13px}
+.empty{padding:48px 16px;text-align:center}.drag{outline:2px dashed var(--ac);outline-offset:-8px}
+#setup{margin:0 24px 16px;padding:14px 16px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+#help{margin:0 24px 16px;padding:12px 16px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+#help summary{cursor:pointer;font-weight:600}#help ol{padding-left:22px;max-width:75ch}#help li{margin:6px 0}#help a{color:var(--ac)}
+#help code{background:var(--bg);padding:1px 6px;border-radius:4px;user-select:all}#origin:not(:empty){background:var(--bg);border-left:3px solid var(--bad);padding:8px 12px;margin:10px 0;border-radius:4px}
+#ups{position:fixed;right:16px;bottom:16px;width:280px;display:grid;gap:8px}
+.up{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:13px}
+.up b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.up progress{width:100%;height:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:8px;display:none;max-width:90vw}
+</style></head><body>
+<header><h1>CloudShelf</h1><span class="mut">Your Google Drive accounts, pooled into one shelf. Runs entirely in this browser.</span></header>
+<section id="setup"></section>
+<details id="help"><summary>How to set up Google sign-in (one time, free)</summary>
+<div id="origin" role="alert"></div>
+<ol>
+<li>Open <a href="https://console.cloud.google.com" target="_blank" rel="noopener">Google Cloud Console</a>, click the project picker, and choose <b>New project</b>. Name it anything.</li>
+<li>Go to <b>APIs &amp; Services → Library</b>, search for <b>Google Drive API</b>, and click <b>Enable</b>.</li>
+<li>Open <b>Google Auth Platform</b> (also called "OAuth consent screen") and click <b>Get started</b>. Enter an app name, your email as support and contact email, and choose <b>External</b>.</li>
+<li>Go to <b>Clients → Create client</b> and choose <b>Web application</b>. Under <b>Authorized JavaScript origins</b>, add <code id="orig">this page's address</code>. Leave redirect URIs empty, then click <b>Create</b>.</li>
+<li>Copy the <b>Client ID</b> (it ends in <code>.apps.googleusercontent.com</code>), paste it in the box above, and click <b>Save ID</b>. You don't need the client secret.</li>
+<li>Under <b>Audience</b>, click <b>Publish app</b> so any Google account can sign in. Or leave it in testing and add each account you plan to connect as a test user.</li>
+<li>Click <b>Add Google account</b>, pick an account in Google's popup, and approve access. Repeat for each account you want in the pool.</li>
+</ol>
+<p class="mut">CloudShelf only asks for access to files it uploads itself, plus your email address. Your sign-in tokens stay in this browser tab and expire after about an hour. Use <b>Reconnect</b> when that happens. Menu names in Google's console change from time to time. If one doesn't match, look for the OAuth client creation page.</p>
+</details>
+<section id="pool"></section>
+<main id="main" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');upAll(event.dataTransfer.files)">
+ <div class="tools"><div class="crumbs" id="crumbs"></div>
+  <button onclick="mkdir()">New folder</button>
+  <label class="btn p">Upload files<input type="file" multiple hidden onchange="upAll(this.files);this.value=''"></label></div>
+ <div id="list"></div>
+</main>
+<div id="ups"></div><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let cid=LS('cs_cid')||'',accts=LS('cs_accts')||[],extra=LS('cs_dirs')||[],files=[],cwd='/';
+const SC='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email';
+const D='https://www.googleapis.com/drive/v3/files',INF=Number.MAX_SAFE_INTEGER;
+const ok=a=>a.token&&Date.now()<a.exp,free=a=>a.limit?a.limit-a.usage:INF;
+const fmt=n=>{if(n>=INF/2)return'unlimited';const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(i?1:0)+' '+u[i]};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',5000)};
+const save=()=>LS('cs_accts',accts.map(a=>({email:a.email,limit:a.limit,usage:a.usage})));
+async function api(url,tok,o={}){const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+tok,...(o.headers||{})}});
+ if(!r.ok)throw new Error(r.status===401?'Session expired. Reconnect the account.':r.status+' '+(await r.text()).slice(0,140));return o.raw?r:r.json()}
+function getToken(hint){return new Promise((res,rej)=>{
+ if(!cid)return rej(new Error('Enter your Google client ID first.'));
+ if(!window.google)return rej(new Error('Google sign-in script not loaded. Check your connection.'));
+ google.accounts.oauth2.initTokenClient({client_id:cid,scope:SC,hint,prompt:hint?'':'select_account',
+  callback:r=>r.error?rej(new Error(r.error_description||r.error)):res(r),error_callback:e=>rej(new Error(e.type))}).requestAccessToken()})}
+async function quota(a){const q=(await api('https://www.googleapis.com/drive/v3/about?fields=storageQuota',a.token)).storageQuota;a.limit=+q.limit||0;a.usage=+q.usage}
+async function connect(hint){try{const r=await getToken(hint),u=await api('https://www.googleapis.com/oauth2/v3/userinfo',r.access_token);
+ let a=accts.find(x=>x.email===u.email);if(!a)accts.push(a={email:u.email});
+ a.token=r.access_token;a.exp=Date.now()+r.expires_in*1000-60000;await quota(a);save();await sync();toast('Connected '+u.email)}catch(e){toast(e.message)}}
+async function sync(){const out=[];
+ for(const a of accts.filter(ok)){let pt='';try{do{const j=await api(D+'?pageSize=1000&fields=nextPageToken,files(id,name,size,appProperties)&q='+encodeURIComponent("appProperties has { key='cs' and value='1' } and trashed=false")+(pt?'&pageToken='+pt:''),a.token);
+  j.files.forEach(f=>out.push({id:f.id,name:f.name,size:+f.size||0,dir:f.appProperties.dir||'/',acct:a.email}));pt=j.nextPageToken}while(pt)}catch(e){toast(e.message)}}
+ files=out;render()}
+const tok=e=>accts.find(a=>a.email===e);
+async function upAll(fl){for(const f of fl)await up(f).catch(e=>toast(f.name+': '+e.message))}
+async function up(f){
+ const c=accts.filter(ok).filter(a=>free(a)>=f.size).sort((x,y)=>free(y)-free(x))[0];
+ if(!c)throw new Error(accts.some(ok)?'No connected account has '+fmt(f.size)+' free.':'Connect an account first.');
+ const row=document.createElement('div');row.className='up';row.innerHTML='<b>'+esc(f.name)+'</b><span class="mut">to '+esc(c.email)+'</span><progress max="1" value="0"></progress>';$('#ups').append(row);
+ try{const s=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id',c.token,{method:'POST',raw:1,
+   headers:{'Content-Type':'application/json','X-Upload-Content-Type':f.type||'application/octet-stream','X-Upload-Content-Length':f.size},
+   body:JSON.stringify({name:f.name,appProperties:{cs:'1',dir:cwd}})});
+  await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('PUT',s.headers.get('Location'));
+   x.upload.onprogress=e=>row.querySelector('progress').value=e.loaded/e.total;
+   x.onload=()=>x.status<300?res():rej(new Error('Upload failed ('+x.status+')'));x.onerror=()=>rej(new Error('Network error during upload'));x.send(f)});
+  c.usage+=f.size;save();await sync()}finally{setTimeout(()=>row.remove(),1500)}}
+async function dl(id){const f=files.find(x=>x.id==id);try{const r=await api(D+'/'+id+'?alt=media',tok(f.acct).token,{raw:1});
+ const u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9e4)}catch(e){toast(e.message)}}
+async function patch(id,body){const f=files.find(x=>x.id==id);await api(D+'/'+id,tok(f.acct).token,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});await sync()}
+async function ren(id){const f=files.find(x=>x.id==id),n=prompt('Rename file',f.name);if(n&&n!==f.name)patch(id,{name:n}).catch(e=>toast(e.message))}
+async function mv(id){const f=files.find(x=>x.id==id),n=prompt('Move to folder path, for example /Taxes/2026',f.dir);
+ if(n){const p='/'+n.split('/').filter(Boolean).join('/');patch(id,{appProperties:{dir:p}}).catch(e=>toast(e.message))}}
+async function rm(id){const f=files.find(x=>x.id==id);if(!confirm('Delete "'+f.name+'" from Google Drive?'))return;
+ try{await api(D+'/'+id,tok(f.acct).token,{method:'DELETE',raw:1});const a=tok(f.acct);a.usage=Math.max(0,a.usage-f.size);await sync()}catch(e){toast(e.message)}}
+function mkdir(){const n=prompt('Folder name');if(!n)return;const p=(cwd==='/'?'':cwd)+'/'+n.replace(/\//g,'-');if(!extra.includes(p))extra.push(p);LS('cs_dirs',extra);cwd=p;render()}
+const go=p=>{cwd=p;render()};
+function render(){
+ // setup + pool
+ $('#setup').innerHTML=(cid?'':'<p style="margin-top:0">Paste your Google client ID to start. The setup steps are just below.</p>')+
+  '<input id="cid" placeholder="Google OAuth client ID (…apps.googleusercontent.com)" value="'+esc(cid)+'" aria-label="Google OAuth client ID"> <button onclick="cid=$(\'#cid\').value.trim();LS(\'cs_cid\',cid);toast(\'Saved\')">Save ID</button> <button class="p" onclick="connect()">Add Google account</button>';
+ let T=0,U=0;accts.forEach(a=>{T+=a.limit||0;U+=a.usage||0});
+ $('#pool').innerHTML=accts.length?'<div><b>'+fmt(U)+'</b> used of <b>'+fmt(T)+'</b> across '+accts.length+' account'+(accts.length>1?'s':'')+'</div><div class="bar" role="img" aria-label="Pooled storage">'+
+  accts.map((a,i)=>'<i style="width:'+(T?a.usage/T*100:0)+'%;background:var(--c'+i%5+')"></i>').join('')+'</div><div class="legend">'+
+  accts.map((a,i)=>'<span><i class="dot" style="background:var(--c'+i%5+')"></i>'+esc(a.email)+' <span class="mut">'+fmt(a.usage)+' / '+fmt(a.limit||INF)+'</span>'+
+   (ok(a)?'':' <button onclick="connect(\''+esc(a.email)+'\')">Reconnect</button>')+' <button class="d" onclick="drop(\''+esc(a.email)+'\')">Remove</button></span>').join('')+'</div>'
+  :'<span class="mut">No accounts connected yet. Each account adds its free Drive storage to the pool.</span>';
+ // folders
+ const dirs=new Set();[...files.map(f=>f.dir),...extra].forEach(p=>{let s='';p.split('/').filter(Boolean).forEach(x=>{s+='/'+x;dirs.add(s)})});
+ const par=p=>p.slice(0,p.lastIndexOf('/'))||'/';
+ const sub=[...dirs].filter(p=>par(p)===cwd).sort(),here=files.filter(f=>f.dir===cwd).sort((a,b)=>a.name.localeCompare(b.name));
+ let acc='',cr='<a onclick="go(\'/\')">All files</a>';cwd.split('/').filter(Boolean).forEach(x=>{acc+='/'+x;cr+=' / <a onclick="go(\''+esc(acc)+'\')">'+esc(x)+'</a>'});$('#crumbs').innerHTML=cr;
+ $('#list').innerHTML=sub.length+here.length?'<table>'+sub.map(p=>'<tr><td class="n"><a style="cursor:pointer;color:var(--ac)" onclick="go(\''+esc(p)+'\')">📁 '+esc(p.split('/').pop())+'</a></td><td></td><td></td></tr>').join('')+
+  here.map(f=>'<tr><td class="n">'+esc(f.name)+'<div class="mut" style="font-size:12px">'+esc(f.acct)+'</div></td><td class="mut">'+fmt(f.size)+'</td><td class="a"><button onclick="dl(\''+f.id+'\')">Download</button> <button onclick="ren(\''+f.id+'\')">Rename</button> <button onclick="mv(\''+f.id+'\')">Move</button> <button class="d" onclick="rm(\''+f.id+'\')">Delete</button></td></tr>').join('')+'</table>'
+  :'<div class="empty">'+(accts.some(ok)?'This folder is empty. Drop files here or press Upload files.':'Add a Google account, then drop files here.')+'</div>'}
+function drop(e){if(confirm('Remove '+e+' from CloudShelf? Files stay in that Drive.')){accts=accts.filter(a=>a.email!==e);save();sync()}}
+render();
+(()=>{const o=location.origin;
+ if(o==='null'||location.protocol==='file:')$('#origin').innerHTML='<b>This page was opened as a file, and Google blocks sign-in from files.</b> Put it in a folder, run <code>python3 -m http.server 8000</code> there, then open <code>http://localhost:8000/cloudshelf.html</code>.';
+ else $('#orig').textContent=o;
+ if(!cid)$('#help').open=true})();
+</script></body></html>
