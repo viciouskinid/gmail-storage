@@ -1,132 +1,464 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f6f7fb">
 <title>CloudShelf</title>
+<script>try{const v=JSON.parse(localStorage.getItem('cs_vars')||'null');if(v)for(const k in v)document.documentElement.style.setProperty(k,v[k])}catch(e){}</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-:root{--bg:#eef1f5;--card:#fff;--tx:#14202b;--mut:#5f6f7e;--bd:#d6dde5;--ac:#0f766e;--bad:#b42318;--c0:#0f766e;--c1:#3b5bdb;--c2:#c2410c;--c3:#7e3fb8;--c4:#a16207}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1720;--card:#18222d;--tx:#e6edf3;--mut:#8b9cad;--bd:#2a3744;--ac:#2dd4bf;--bad:#ff8a7a;--c0:#2dd4bf;--c1:#7c9cff;--c2:#fb923c;--c3:#c084fc;--c4:#facc15}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{padding:20px 24px 12px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
-h1{margin:0;font-size:22px;letter-spacing:-.02em}.mut{color:var(--mut)}
-#pool{margin:0 24px 16px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px}
-.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bd);margin:8px 0}.bar i{display:block;height:100%}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.legend span{display:flex;gap:6px;align-items:center}.dot{width:10px;height:10px;border-radius:50%}
-main{margin:0 24px 40px;background:var(--card);border:1px solid var(--bd);border-radius:10px;min-height:300px}
-.tools{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:center}
-button,.btn{font:inherit;padding:6px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;cursor:pointer}
-button:hover{border-color:var(--ac)}button.p{background:var(--ac);color:var(--card);border-color:var(--ac)}button.d{color:var(--bad)}
-button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-input{font:inherit;padding:6px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);width:min(420px,100%)}
-.crumbs{flex:1;min-width:140px}.crumbs a{color:var(--ac);cursor:pointer}
-table{width:100%;border-collapse:collapse}td{padding:9px 16px;border-bottom:1px solid var(--bd);vertical-align:middle}
-td.n{word-break:break-word}td.a{text-align:right;white-space:nowrap}td.a button{padding:3px 8px;font-size:13px}
-.empty{padding:48px 16px;text-align:center}.drag{outline:2px dashed var(--ac);outline-offset:-8px}
-#setup{margin:0 24px 16px;padding:14px 16px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
-#help{margin:0 24px 16px;padding:12px 16px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
-#help summary{cursor:pointer;font-weight:600}#help ol{padding-left:22px;max-width:75ch}#help li{margin:6px 0}#help a{color:var(--ac)}
-#help code{background:var(--bg);padding:1px 6px;border-radius:4px;user-select:all}#origin:not(:empty){background:var(--bg);border-left:3px solid var(--bad);padding:8px 12px;margin:10px 0;border-radius:4px}
-#ups{position:fixed;right:16px;bottom:16px;width:280px;display:grid;gap:8px}
-.up{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:13px}
-.up b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.up progress{width:100%;height:6px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:8px;display:none;max-width:90vw}
+:root{--bg:#f6f7fb;--surface:#fff;--tx:#202432;--mut:#5d6879;--bd:#dfe3eb;--ac:#536dfe;--on-ac:#fff;--acs:#edf0ff;--hov:#f1f3f8;--sel:#e7ebff;--focus:#536dfe;--ok:#21865a;--warn:#a96b08;--bad:#c13d4b;--side-w:320px;--prop-w:380px;--bot-h:0px;--row-h:36px;--r:8px;--fs:15px;--dur:.28s}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:var(--fs)/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+html.m-reduced{--dur:.02s}html.m-off{--dur:0s}html.m-off *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){:root{--dur:.02s}}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--surface);border:1px solid var(--bd);border-radius:var(--r);padding:6px 12px;cursor:pointer}
+button:hover{background:var(--hov)}button.p{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}button.dng{color:var(--bad);border-color:var(--bad)}button.p.dng{background:var(--bad);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+input[type=text],input[type=search],input[type=password],input[type=number],select{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:6px 10px;min-height:34px;max-width:100%}
+.mut{color:var(--mut)}.grow{flex:1}[hidden]{display:none!important}
+#boot{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center}
+#hd{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--bd)}
+.brand{font-size:1.1em;letter-spacing:-.01em;white-space:nowrap}.srch{flex:0 1 360px;min-width:0}.srch input{width:100%}
+#work{flex:1;display:flex;min-height:0;position:relative}
+#rail{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;background:var(--surface);border-right:1px solid var(--bd)}
+#rail button{width:44px;height:44px;padding:0;border:0;background:none;font-size:20px;position:relative}
+#rail button[aria-current=true]{background:var(--sel)}#rail button[aria-current=true]::before{content:"";position:absolute;left:-7px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--ac)}
+#side{width:var(--side-w);flex:none;overflow:hidden;background:var(--surface);transition:width var(--dur)}#side.closed{width:0}
+#sidein{width:var(--side-w);height:100%;overflow:auto}
+.hdl{flex:none;background:transparent;position:relative;z-index:5}.hdl.x{width:8px;margin:0 -4px;cursor:ew-resize}.hdl.y{height:12px;cursor:ns-resize;border-top:1px solid var(--bd)}
+.hdl:hover,.hdl:focus-visible,.hdl.on{background:var(--acs)}.hdl.y::after{content:"";position:absolute;left:50%;top:4px;width:36px;height:3px;margin-left:-18px;border-radius:2px;background:var(--bd)}
+body.dragging *{transition:none!important;user-select:none}
+#mainarea{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.tools{display:flex;gap:8px;align-items:center;padding:8px 14px;flex-wrap:wrap;border-bottom:1px solid var(--bd);background:var(--surface)}
+#crumbs{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#crumbs a{color:var(--ac);cursor:pointer;text-decoration:underline}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:var(--r);padding:6px 12px;cursor:pointer;background:var(--surface)}.btn.p{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}
+#listwrap{flex:1;overflow:auto;min-height:0}
+.r{display:flex;align-items:center;gap:10px;min-height:var(--row-h);padding:4px 14px;border-bottom:1px solid var(--bd);cursor:pointer}.r:hover{background:var(--hov)}.r[aria-selected=true]{background:var(--sel)}
+.r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r small{color:var(--mut)}.chip{font-size:.8em;padding:1px 8px;border:1px solid var(--bd);border-radius:99px;white-space:nowrap}
+.empty{padding:48px 16px;text-align:center;color:var(--mut)}
+#bottom{height:var(--bot-h);overflow:auto;background:var(--surface);transition:height var(--dur);flex:none}
+.bh,.sh{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--bd)}.bh b,.sh h2{flex:1;margin:0;font-size:1em}
+.badge{background:var(--acs);border-radius:99px;padding:0 8px;font-size:.85em}
+.xf{padding:8px 14px;border-bottom:1px solid var(--bd);font-size:.9em}.xf progress{width:100%;height:6px}
+#props{width:var(--prop-w);flex:none;overflow:hidden;background:var(--surface);border-left:1px solid var(--bd);transition:width var(--dur);display:flex;flex-direction:column}#props.closed{width:0;border:0}
+#props>*{min-width:var(--prop-w)}.pb{flex:1;overflow:auto;padding:12px 14px}.pf{padding:10px 14px;border-top:1px solid var(--bd);display:flex;gap:8px;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;margin:0}dt{color:var(--mut)}dd{margin:0;word-break:break-word}
+.tr{display:flex;width:100%;gap:8px;border:0;border-radius:0;text-align:left;align-items:center;min-height:var(--row-h)}.tr.on{background:var(--sel)}.tr span:first-of-type{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl{padding:12px 14px}.wl ol{padding-left:20px}.wl li{margin:8px 0}.done{opacity:.55;text-decoration:line-through}
+.ac{padding:10px 14px;border-bottom:1px solid var(--bd)}.bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+#sb{height:28px;flex:none;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--surface);border-top:1px solid var(--bd);font-size:.82em;white-space:nowrap;overflow:hidden}
+#sb button{padding:0 8px;border:0;background:none;font-size:1em}#sb progress{width:90px;height:6px}
+#toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:60;background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:var(--r);max-width:90vw}
+#drop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 22%,transparent);font-size:1.4em;border:3px dashed var(--ac)}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--surface);color:var(--tx);padding:0}dialog::backdrop{background:rgb(0 0 0/.45)}
+#dlg{width:min(440px,94vw)}#dlg form{padding:18px;display:grid;gap:12px}#dlg h3{margin:0}#dlg label{display:grid;gap:4px}#dlg .row{display:flex;flex-direction:row-reverse;gap:8px;justify-content:flex-start}
+.settings{width:min(860px,94vw);height:min(660px,88dvh)}.settings[open]{display:flex;flex-direction:column}
+.sh2{display:grid;grid-template-columns:1fr minmax(0,320px) auto;grid-template-areas:"t s c";align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--bd)}.sh2 h2{grid-area:t;margin:0;font-size:1.1em}
+.ss{grid-area:s;display:flex;border:1px solid var(--bd);border-radius:var(--r)}.ss:focus-within{outline:2px solid var(--focus)}.ss input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0 10px;min-height:36px}.ss button{border:0;background:none}
+#sclose{grid-area:c;border:0;background:none;font-size:1.3em}
+.sbody{flex:1;min-height:0;display:grid;grid-template-columns:200px 1fr}
+.snav{display:flex;flex-direction:column;gap:4px;padding:12px;border-right:1px solid var(--bd);overflow:auto}.snav button{display:flex;justify-content:space-between;border:0;background:none;text-align:left;white-space:nowrap}.snav button[aria-current]{background:var(--acs);font-weight:600}.snav button[data-count]::after{content:attr(data-count);opacity:.7}.snav button[data-count="0"]{opacity:.45}
+.scont{overflow:auto;padding:16px 20px}.scont h3{margin-top:0}#sstatus{margin:0 0 8px;color:var(--mut)}#sstatus:empty{margin:0}
+.setting{padding:12px;border-radius:var(--r)}.setting-label{display:block;font-weight:600}.setting-help{margin:4px 0 8px;color:var(--mut)}.setting.is-found{background:var(--sel);outline:2px solid var(--focus)}
+.setting ol{padding-left:20px;max-width:70ch}.setting li{margin:5px 0}.setting code{background:var(--bg);padding:1px 6px;border-radius:4px;user-select:all}
+.rg{margin:12px 0 4px;font-size:.8em;font-weight:600;color:var(--mut)}.res{padding:10px 12px;border-radius:var(--r);border-left:3px solid transparent;cursor:pointer}.res[aria-selected=true]{background:var(--sel);border-left-color:var(--ac)}.res small{display:block;color:var(--mut)}.res mark{background:none;color:inherit;text-decoration:underline 2px var(--ac)}
+.rowf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tg{display:flex;gap:10px;align-items:center}.tg input{width:20px;height:20px}
+#thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px;max-height:340px;overflow:auto;padding:2px}
+.thc{display:grid;gap:6px;text-align:left;padding:6px;font-size:.85em}.thc[aria-pressed=true]{outline:2px solid var(--ac);outline-offset:1px}
+.pv{display:block;height:54px;border-radius:6px;background:var(--pb);padding:7px;border:1px solid var(--bd)}.pv i{display:block;height:100%;border-radius:4px;background:var(--ps);padding:5px}.pv i::before{content:"";display:block;width:60%;height:5px;border-radius:3px;background:var(--pt);opacity:.7;margin-bottom:4px}.pv i::after{content:"";display:block;width:34px;height:8px;border-radius:3px;background:var(--pa)}
+.sw{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid var(--bd)}.sw[aria-pressed=true]{outline:3px solid var(--tx);outline-offset:1px}
+.cbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0}.cbg label{display:grid;gap:3px;font-size:.9em}.cbg input[type=color]{width:100%;height:34px;padding:2px}
+.warnm{color:var(--warn)}
+@media(max-width:900px){#props{position:absolute;right:0;top:0;bottom:0;width:100%;z-index:20}#props.closed{width:0}#props>*{min-width:0}#hp{display:none}}
+@media(max-width:700px){body{padding-bottom:56px}
+ #rail{position:fixed;left:0;right:0;bottom:0;width:auto;height:56px;flex-direction:row;justify-content:space-around;padding:0;border-right:0;border-top:1px solid var(--bd);z-index:30}#rail .grow{display:none}#rail button[aria-current=true]::before{left:10px;right:10px;top:-1px;bottom:auto;width:auto;height:3px}
+ #side{position:fixed;left:0;right:0;bottom:56px;width:100%;height:46vh;z-index:25;border-top:1px solid var(--bd);transition:height var(--dur)}#side.closed{height:0;border:0;width:100%}#sidein{width:100%}#hs{display:none}
+ .srch{flex:1}.brand{display:none}.st-x{display:none}.sh2{grid-template-columns:1fr auto;grid-template-areas:"t c" "s s"}.ss input{min-height:44px;font-size:16px}
+ .sbody{display:flex;flex-direction:column}.snav{flex:none;flex-direction:row;border-right:0;border-bottom:1px solid var(--bd)}.settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}.scont{flex:1;min-height:0}#toast{bottom:92px}}
+@media(pointer:coarse){button,.btn,#rail button,.r,.tr,input,select{min-height:44px}}
 </style></head><body>
-<header><h1>CloudShelf</h1><span class="mut">Your Google Drive accounts, pooled into one shelf. Runs entirely in this browser.</span></header>
-<section id="setup"></section>
-<details id="help"><summary>How to set up Google sign-in (one time, free)</summary>
-<div id="origin" role="alert"></div>
-<ol>
-<li>Open <a href="https://console.cloud.google.com" target="_blank" rel="noopener">Google Cloud Console</a>, click the project picker, and choose <b>New project</b>. Name it anything.</li>
-<li>Go to <b>APIs &amp; Services → Library</b>, search for <b>Google Drive API</b>, and click <b>Enable</b>.</li>
-<li>Open <b>Google Auth Platform</b> (also called "OAuth consent screen") and click <b>Get started</b>. Enter an app name, your email as support and contact email, and choose <b>External</b>.</li>
-<li>Go to <b>Clients → Create client</b> and choose <b>Web application</b>. Under <b>Authorized JavaScript origins</b>, add <code id="orig">this page's address</code>. Leave redirect URIs empty, then click <b>Create</b>.</li>
-<li>Copy the <b>Client ID</b> (it ends in <code>.apps.googleusercontent.com</code>), paste it in the box above, and click <b>Save ID</b>. You don't need the client secret.</li>
-<li>Under <b>Audience</b>, click <b>Publish app</b> so any Google account can sign in. Or leave it in testing and add each account you plan to connect as a test user.</li>
-<li>Click <b>Add Google account</b>, pick an account in Google's popup, and approve access. Repeat for each account you want in the pool.</li>
-</ol>
-<p class="mut">CloudShelf only asks for access to files it uploads itself, plus your email address. Your sign-in tokens stay in this browser tab and expire after about an hour. Use <b>Reconnect</b> when that happens. Menu names in Google's console change from time to time. If one doesn't match, look for the OAuth client creation page.</p>
-</details>
-<section id="pool"></section>
-<main id="main" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');upAll(event.dataTransfer.files)">
- <div class="tools"><div class="crumbs" id="crumbs"></div>
-  <button onclick="mkdir()">New folder</button>
-  <label class="btn p">Upload files<input type="file" multiple hidden onchange="upAll(this.files);this.value=''"></label></div>
- <div id="list"></div>
-</main>
-<div id="ups"></div><div id="toast" role="status"></div>
+<div id="boot" role="status">Loading CloudShelf…</div>
+<header id="hd"><b class="brand">☁ CloudShelf</b>
+ <div class="srch"><input id="q" type="search" placeholder="Search files (Ctrl+K)" aria-label="Search files"></div><span class="grow"></span>
+ <button id="bvault" title="Encryption"></button><button id="bprops" aria-label="Toggle details panel" title="Details panel">▥</button></header>
+<div id="work">
+ <nav id="rail" aria-label="Sections"><button data-sec="files" title="Files" aria-label="Files">📁</button><button data-sec="accounts" title="Accounts" aria-label="Accounts">👤</button><i class="grow"></i><button id="bset" title="Settings" aria-label="Settings">⚙️</button></nav>
+ <aside id="side" aria-label="Side panel"><div id="sidein"></div></aside>
+ <div id="hs" class="hdl x" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
+ <main id="mainarea">
+  <div class="tools"><div id="crumbs"></div><label class="tg" title="Encrypt file contents and names before uploading"><input type="checkbox" id="encchk"> Encrypt</label>
+   <button id="newdir">New folder</button><label class="btn p">Upload<input type="file" id="file" multiple hidden></label></div>
+  <div id="listwrap"><div id="list" role="listbox" aria-label="Files"></div></div>
+  <div id="hb" class="hdl y" role="separator" aria-orientation="horizontal" aria-label="Resize transfers panel" tabindex="0"></div>
+  <section id="bottom" aria-label="Transfers"></section>
+ </main>
+ <div id="hp" class="hdl x" role="separator" aria-orientation="vertical" aria-label="Resize details panel" tabindex="0"></div>
+ <aside id="props" aria-label="Details"></aside>
+</div>
+<footer id="sb"><span id="st-pool"></span><span id="st-vault" class="chip"></span><progress id="st-prog" max="1" hidden></progress><span class="grow"></span>
+ <button id="st-x" class="st-x" title="Show transfers">⇅ Transfers</button><span id="build" class="st-x" title="Build date and time (local)"></span></footer>
+<div id="drop" hidden>Drop to upload</div><div id="toast" role="status" hidden></div><dialog id="dlg"></dialog>
+<dialog id="settings" aria-labelledby="stitle">
+ <header class="sh2"><h2 id="stitle">Settings</h2>
+  <div class="ss"><input id="sq" type="text" role="combobox" autocomplete="off" aria-label="Search settings" aria-controls="sres" aria-expanded="false" aria-autocomplete="list" placeholder="Search settings"><button type="button" id="sclr" aria-label="Clear search" hidden>×</button></div>
+  <button type="button" id="sclose" aria-label="Close settings">×</button></header>
+ <div class="sbody"><nav class="snav" id="snav" aria-label="Settings categories"></nav>
+  <div class="scont" id="scont"><p id="sstatus" role="status"></p><div id="sres" role="listbox" aria-label="Matching settings" hidden></div><div id="spanels"></div></div></div>
+</dialog>
 <script>
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
+   If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
+const BUILD_STAMP   = '2026-12-10 22:57:20'; // BUILD_STAMP
+const BUILD_VERSION = null;                  // BUILD_VERSION
+const BUILD_NOTE    = 'AI had no clock access — version bumped.';
+</script>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-let cid=LS('cs_cid')||'',accts=LS('cs_accts')||[],extra=LS('cs_dirs')||[],files=[],cwd='/';
-const SC='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email';
-const D='https://www.googleapis.com/drive/v3/files',INF=Number.MAX_SAFE_INTEGER;
-const ok=a=>a.token&&Date.now()<a.exp,free=a=>a.limit?a.limit-a.usage:INF;
+const fold=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const P=Object.assign({theme:'classic-light',mode:'system',accent:null,density:'comfortable',radius:'rounded',font:'default',motion:'system',encDefault:false,confirmDel:true,showAcct:true,side:320,prop:380,bot:240,sideOpen:true,propOpen:false,botOpen:false,section:'files'},LS('cs_prefs')||{});
+const savePrefs=()=>LS('cs_prefs',P);
+let cid=LS('cs_cid')||'',accts=LS('cs_accts')||[],extra=LS('cs_dirs')||[],C=LS('cs_themes')||[],files=[],cwd='/',sel=null,query='',xfers=[],KEY=null,VAULT=null;
+const SC='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email',D='https://www.googleapis.com/drive/v3/files',INF=Number.MAX_SAFE_INTEGER;
+const ok=a=>a.token&&Date.now()<a.exp,free=a=>a.limit?a.limit-a.usage:INF,tok=e=>accts.find(a=>a.email===e);
 const fmt=n=>{if(n>=INF/2)return'unlimited';const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(i?1:0)+' '+u[i]};
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',5000)};
-const save=()=>LS('cs_accts',accts.map(a=>({email:a.email,limit:a.limit,usage:a.usage})));
-async function api(url,tok,o={}){const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+tok,...(o.headers||{})}});
+let tt;function toast(m,err){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,err?6500:2400)}
+const saveAccts=()=>LS('cs_accts',accts.map(a=>({email:a.email,limit:a.limit,usage:a.usage})));
+/* ---------- dialogs ---------- */
+function dlg({title,msg='',fields=[],ok='OK',danger=false}){return new Promise(res=>{const d=$('#dlg');
+ d.innerHTML='<form method="dialog"><h3>'+esc(title)+'</h3>'+(msg?'<p class="mut" style="margin:0">'+msg+'</p>':'')+fields.map(f=>'<label>'+esc(f.label)+'<input name="'+f.name+'" type="'+(f.type||'text')+'" value="'+esc(f.value||'')+'" autocomplete="off"></label>').join('')+
+ '<div class="row"><button class="p'+(danger?' dng':'')+'" value="ok">'+esc(ok)+'</button><button value="x" formnovalidate>Cancel</button></div></form>';
+ d.addEventListener('close',()=>{const o=d.returnValue==='ok'?Object.fromEntries(new FormData($('form',d))):null;d.innerHTML='';res(o)},{once:true});
+ d.showModal();($('input',d)||$('button',d)).focus()})}
+/* ---------- theme ---------- */
+const FAMS=[['all','All'],['l','Light'],['d','Dark'],['p','Professional'],['n','Neutral'],['b','Blue'],['u','Purple and pink'],['g','Green'],['w','Warm'],['h','High contrast'],['r','Retro and terminal'],['c','Colourful'],['custom','Custom']];
+const BUILT=`Classic Light|l|#f6f7fb|#ffffff|#202432|#536dfe|p
+Classic Dark|d|#14161c|#1c1f27|#e8eaf0|#7c8cff|p
+Soft Grey|l|#eceef1|#f8f9fa|#2b2f36|#5f6b7a|n
+Graphite|d|#1b1d20|#25282c|#e3e5e8|#9aa4b0|n
+Slate|d|#1e2630|#273140|#dfe6ee|#5aa0d8|n
+Charcoal|d|#161616|#202020|#e6e6e6|#c9a227|n
+Midnight|d|#0d1220|#151b2e|#e3e8f5|#6c8cff|p
+Monochrome|l|#f2f2f2|#ffffff|#111111|#333333|n
+Paper|l|#f5f2ea|#fffdf8|#2a2722|#8a5a2b|n
+Warm Paper|l|#f7efe0|#fffaf0|#3a2f22|#b4531e|w
+Office Blue|l|#eef3fa|#ffffff|#1f2a3a|#1f6fd1|p
+Corporate Navy|d|#0f1b2d|#16253b|#e4ebf5|#4a90e2|p
+Steel|l|#e9edf1|#f7f9fb|#25303b|#4b6a88|n
+Platinum|l|#ececee|#fafafb|#26272b|#6a6f7a|n
+Minimal|l|#ffffff|#fafafa|#171717|#171717|n
+Ocean Blue|l|#eaf4fb|#ffffff|#0f2a3d|#0b7fc7|b
+Deep Ocean|d|#07182a|#0d2540|#dcecf8|#2fa4e7|b
+Arctic|l|#eef6fa|#fbfeff|#16303f|#3a9bc1|b
+Ice|l|#f0f7ff|#ffffff|#1a2f45|#5aa2e8|b
+Sky|l|#e8f3ff|#ffffff|#13304d|#2e8bf0|b
+Azure|l|#eaf2ff|#ffffff|#112a52|#0a64e8|b
+Cobalt|d|#0b1530|#121f43|#e1e8fb|#3f6df5|b
+Sapphire|d|#0a1230|#111c45|#e0e6fa|#4b6bff|b
+Denim|d|#18222f|#212d3d|#dfe6ef|#6a95c9|b
+Pacific|l|#e6f5f5|#ffffff|#0f3035|#0a8f9c|b
+Lagoon|d|#08242a|#0e3239|#dcf1f3|#27c4cf|b
+Glacier|l|#edf5f8|#ffffff|#183240|#4aa3b8|b
+Electric Blue|d|#080c1f|#0f1530|#e6eaff|#2f6bff|b
+Lavender|l|#f3effa|#ffffff|#2b2440|#7c5cd6|u
+Soft Lilac|l|#f6f1fb|#fffaff|#33284a|#9b6fd0|u
+Violet|d|#1a1330|#241b42|#ebe4fb|#9d7bff|u
+Royal Purple|d|#1b1033|#26184a|#eee5fb|#8a4fe0|u
+Amethyst|d|#1d1428|#291c38|#efe5f7|#b472dc|u
+Orchid|l|#f9eef7|#fffafe|#3a2338|#c04fb0|u
+Plum|d|#241222|#331a30|#f4e4f1|#d36bbf|u
+Grape|d|#1c1230|#271a42|#ece3fa|#a15cf0|u
+Rose|l|#fbeff1|#ffffff|#3f2229|#d6366b|u
+Blush|l|#fdf0ef|#fffaf9|#43262a|#e0707a|u
+Raspberry|d|#26101c|#341626|#f6e2ea|#e8407f|u
+Cosmic|d|#0d0a21|#161235|#e8e4fb|#b06bff|u
+Forest|d|#10201a|#18302a|#e0f0e6|#3ea96a|g
+Sage|l|#eef2ec|#fbfdfa|#232e25|#6b8f71|g
+Mint|l|#e9f7f0|#ffffff|#123325|#1fa97a|g
+Seafoam|l|#e8f6f3|#fbfffe|#143330|#2aa79b|g
+Emerald|d|#08241a|#0e3426|#dcf2e6|#22c07a|g
+Jade|d|#0b2421|#12332f|#def2ee|#1fb59b|g
+Moss|d|#1b2216|#252e1e|#e8efdc|#8fae4a|g
+Olive|l|#f1f2e6|#fdfdf6|#2c2f1c|#7a8a2a|g
+Fern|l|#edf4e9|#fcfffa|#1f3320|#4c9a47|g
+Pine|d|#0f1f1a|#16302a|#dcefe6|#2f9f7a|g
+Eucalyptus|l|#ecf3f0|#fafefc|#1f3330|#5a9a8a|g
+Sand|l|#f6efe2|#fffbf2|#3a3022|#c28a3a|w
+Desert|l|#f8ece0|#fff8f0|#42301f|#d0742c|w
+Terracotta|l|#f8ebe4|#fffaf6|#45281d|#c4552e|w
+Copper|d|#241810|#33231a|#f3e5da|#d9822b|w
+Amber|d|#211a0c|#30260f|#f6ecd0|#f2b01e|w
+Sunset|d|#2a1420|#3b1c2c|#fbe6e0|#ff7a4d|w
+Coral|l|#fdeeeb|#ffffff|#432622|#f0614f|w
+Peach|l|#fdf0e6|#fffaf5|#432b1d|#f08a4b|w
+Coffee|d|#1f1612|#2c201a|#f0e4dc|#b9814f|w
+Mocha|d|#231a17|#33261f|#f2e6df|#c7936a|w
+Burgundy|d|#240d14|#33131d|#f6e2e6|#d12f4f|w
+Crimson|d|#210c10|#301218|#f8e2e4|#e32f45|w
+High Contrast Light|l|#ffffff|#ffffff|#000000|#0033cc|h
+High Contrast Dark|d|#000000|#0a0a0a|#ffffff|#ffd400|h
+Terminal|d|#050805|#0c120c|#b8f5b8|#33ff66|r
+Retro Green|d|#071107|#0d1c0d|#a8e8a8|#4cdf4c|r
+Retro Amber|d|#140d03|#1f1405|#ffd9a0|#ffb000|r
+Matrix Rain|d|#000a03|#041a0a|#a0ffb8|#00e05a|r
+Synthwave|d|#1a1030|#251646|#f6e3ff|#ff4fd8|r
+Cyberpunk|d|#0f0f1c|#181830|#f2f2ff|#fcee0a|r
+Solar Day|l|#fdf6e3|#fffbf0|#586e75|#268bd2|r
+Solar Night|d|#002b36|#073642|#93a1a1|#2aa198|r
+Nordic Frost|d|#2e3440|#3b4252|#e5e9f0|#88c0d0|r
+Retro Dusk|d|#282828|#32302f|#ebdbb2|#d79921|r
+Neo Tokyo|d|#1a1b26|#24283b|#c0caf5|#7aa2f7|r
+Candy|l|#fff0f8|#ffffff|#40203a|#ff5fb0|c
+Pastel|l|#f4f0fa|#ffffff|#35304a|#8fb4f0|c
+Neon|d|#0a0a14|#12121f|#eaffff|#00f0ff|c
+Arcade|d|#12081f|#1c0f33|#fff0c8|#ff9d00|c`.split('\n').map(l=>{const[n,m,bg,s,t,a,f]=l.split('|');return{id:n.toLowerCase().replace(/ /g,'-'),name:n,mode:m,bg,surface:s,text:t,accent:a,fam:f}});
+const ACC=[['Blue','#2563eb'],['Indigo','#4f46e5'],['Violet','#7c3aed'],['Purple','#9333ea'],['Magenta','#c026d3'],['Pink','#ec4899'],['Rose','#e11d48'],['Red','#dc2626'],['Coral','#f0614f'],['Orange','#ea580c'],['Amber','#d97706'],['Gold','#ca8a04'],['Yellow','#eab308'],['Lime','#65a30d'],['Green','#16a34a'],['Emerald','#059669'],['Teal','#0d9488'],['Cyan','#0891b2'],['Sky','#0284c7'],['Navy','#1e3a8a'],['Slate','#475569'],['Graphite','#374151'],['Brown','#92400e'],['Copper','#b45309']];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return toHex(x.map((v,i)=>v*(1-t)+y[i]*t))};
+const lum=h=>{const[r,g,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const cr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const allThemes=()=>BUILT.concat(C);
+const sysDark=matchMedia('(prefers-color-scheme: dark)');
+const effMode=()=>P.mode==='system'?(sysDark.matches?'d':'l'):P.mode[0];
+function vars(t,m,ov=true){let{bg,surface:s,text:tx,accent:a}=t;
+ if(t.mode!==m){if(m==='d'){bg=mix('#0f1218',a,.08);s=mix('#181c24',a,.1);tx='#e8eaf0';if(cr(a,bg)<3)a=mix(a,'#ffffff',.35)}else{bg=mix('#f6f7fb',a,.06);s='#ffffff';tx='#1d2130';if(cr(a,'#ffffff')<3)a=mix(a,'#000000',.35)}}
+ if(ov&&P.accent)a=P.accent;
+ return{'--bg':bg,'--surface':s,'--tx':tx,'--mut':mix(tx,bg,.34),'--bd':mix(tx,bg,.82),'--ac':a,'--on-ac':lum(a)>.4?'#101114':'#ffffff','--acs':mix(a,s,.88),'--hov':mix(tx,s,.94),'--sel':mix(a,s,.82),'--focus':a,'--ok':m==='d'?'#4cc38a':'#21865a','--warn':m==='d'?'#f2b64b':'#8a5a06','--bad':m==='d'?'#ff8a7a':'#c13d4b'}}
+function applyAppearance(){const m=effMode(),t=allThemes().find(x=>x.id===P.theme)||BUILT[0],v=vars(t,m),r=document.documentElement;
+ for(const k in v)r.style.setProperty(k,v[k]);r.dataset.theme=m==='d'?'dark':'light';LS('cs_vars',v);
+ $('meta[name=theme-color]').content=v['--bg'];
+ r.style.setProperty('--row-h',{compact:'30px',comfortable:'36px',spacious:'46px'}[P.density]);
+ r.style.setProperty('--r',{sharp:'0px',subtle:'4px',rounded:'8px',pill:'16px'}[P.radius]);
+ r.style.setProperty('--fs',{small:'13.5px',default:'15px',large:'17px',xl:'19px'}[P.font]);
+ r.classList.toggle('m-reduced',P.motion==='reduced');r.classList.toggle('m-off',P.motion==='off')}
+sysDark.addEventListener('change',()=>{if(P.mode==='system'){applyAppearance();if($('#settings').open)gallery()}});
+/* ---------- google api ---------- */
+async function api(url,token,o={}){const r=await fetch(url,{...o,headers:{Authorization:'Bearer '+token,...(o.headers||{})}});
  if(!r.ok)throw new Error(r.status===401?'Session expired. Reconnect the account.':r.status+' '+(await r.text()).slice(0,140));return o.raw?r:r.json()}
 function getToken(hint){return new Promise((res,rej)=>{
- if(!cid)return rej(new Error('Enter your Google client ID first.'));
+ if(!cid)return rej(new Error('Enter your Google client ID first (Settings, Accounts).'));
  if(!window.google)return rej(new Error('Google sign-in script not loaded. Check your connection.'));
- google.accounts.oauth2.initTokenClient({client_id:cid,scope:SC,hint,prompt:hint?'':'select_account consent',
-  callback:r=>r.error?rej(new Error(r.error_description||r.error)):res(r),error_callback:e=>rej(new Error(e.type))}).requestAccessToken()})}
+ google.accounts.oauth2.initTokenClient({client_id:cid,scope:SC,hint,prompt:hint?'':'select_account consent',callback:r=>r.error?rej(new Error(r.error_description||r.error)):res(r),error_callback:e=>rej(new Error(e.type))}).requestAccessToken()})}
 async function quota(a){const q=(await api('https://www.googleapis.com/drive/v3/about?fields=storageQuota',a.token)).storageQuota;a.limit=+q.limit||0;a.usage=+q.usage}
 async function connect(hint){try{const r=await getToken(hint);
  if(!google.accounts.oauth2.hasGrantedAllScopes(r,...SC.split(' ')))throw new Error('Drive access was not granted. On the Google permission screen, tick the box for "See, edit, create and delete only the specific Google Drive files you use with this app", then try again.');
- const
- u=await api('https://www.googleapis.com/oauth2/v3/userinfo',r.access_token);
- let a=accts.find(x=>x.email===u.email);if(!a)accts.push(a={email:u.email});
- a.token=r.access_token;a.exp=Date.now()+r.expires_in*1000-60000;await quota(a);save();await sync();toast('Connected '+u.email)}catch(e){toast(e.message)}}
+ const u=await api('https://www.googleapis.com/oauth2/v3/userinfo',r.access_token);let a=accts.find(x=>x.email===u.email);if(!a)accts.push(a={email:u.email});
+ a.token=r.access_token;a.exp=Date.now()+r.expires_in*1000-60000;await quota(a);saveAccts();if(KEY&&VAULT)await putVault(a);await sync();toast('Connected '+u.email)}catch(e){toast(e.message,1)}}
 async function sync(){const out=[];
- for(const a of accts.filter(ok)){let pt='';try{do{const j=await api(D+'?pageSize=1000&fields=nextPageToken,files(id,name,size,appProperties)&q='+encodeURIComponent("appProperties has { key='cs' and value='1' } and trashed=false")+(pt?'&pageToken='+pt:''),a.token);
-  j.files.forEach(f=>out.push({id:f.id,name:f.name,size:+f.size||0,dir:f.appProperties.dir||'/',acct:a.email}));pt=j.nextPageToken}while(pt)}catch(e){toast(e.message)}}
- files=out;render()}
-const tok=e=>accts.find(a=>a.email===e);
-async function upAll(fl){for(const f of fl)await up(f).catch(e=>toast(f.name+': '+e.message))}
-async function up(f){
- const c=accts.filter(ok).filter(a=>free(a)>=f.size).sort((x,y)=>free(y)-free(x))[0];
- if(!c)throw new Error(accts.some(ok)?'No connected account has '+fmt(f.size)+' free.':'Connect an account first.');
- const row=document.createElement('div');row.className='up';row.innerHTML='<b>'+esc(f.name)+'</b><span class="mut">to '+esc(c.email)+'</span><progress max="1" value="0"></progress>';$('#ups').append(row);
- try{const s=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id',c.token,{method:'POST',raw:1,
-   headers:{'Content-Type':'application/json','X-Upload-Content-Type':f.type||'application/octet-stream','X-Upload-Content-Length':f.size},
-   body:JSON.stringify({name:f.name,appProperties:{cs:'1',dir:cwd}})});
-  await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('PUT',s.headers.get('Location'));
-   x.upload.onprogress=e=>row.querySelector('progress').value=e.loaded/e.total;
-   x.onload=()=>x.status<300?res():rej(new Error('Upload failed ('+x.status+')'));x.onerror=()=>rej(new Error('Network error during upload'));x.send(f)});
-  c.usage+=f.size;save();await sync()}finally{setTimeout(()=>row.remove(),1500)}}
-async function dl(id){const f=files.find(x=>x.id==id);try{const r=await api(D+'/'+id+'?alt=media',tok(f.acct).token,{raw:1});
- const u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9e4)}catch(e){toast(e.message)}}
-async function patch(id,body){const f=files.find(x=>x.id==id);await api(D+'/'+id,tok(f.acct).token,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});await sync()}
-async function ren(id){const f=files.find(x=>x.id==id),n=prompt('Rename file',f.name);if(n&&n!==f.name)patch(id,{name:n}).catch(e=>toast(e.message))}
-async function mv(id){const f=files.find(x=>x.id==id),n=prompt('Move to folder path, for example /Taxes/2026',f.dir);
- if(n){const p='/'+n.split('/').filter(Boolean).join('/');patch(id,{appProperties:{dir:p}}).catch(e=>toast(e.message))}}
-async function rm(id){const f=files.find(x=>x.id==id);if(!confirm('Delete "'+f.name+'" from Google Drive?'))return;
- try{await api(D+'/'+id,tok(f.acct).token,{method:'DELETE',raw:1});const a=tok(f.acct);a.usage=Math.max(0,a.usage-f.size);await sync()}catch(e){toast(e.message)}}
-function mkdir(){const n=prompt('Folder name');if(!n)return;const p=(cwd==='/'?'':cwd)+'/'+n.replace(/\//g,'-');if(!extra.includes(p))extra.push(p);LS('cs_dirs',extra);cwd=p;render()}
-const go=p=>{cwd=p;render()};
-function render(){
- // setup + pool
- $('#setup').innerHTML=(cid?'':'<p style="margin-top:0">Paste your Google client ID to start. The setup steps are just below.</p>')+
-  '<input id="cid" placeholder="Google OAuth client ID (…apps.googleusercontent.com)" value="'+esc(cid)+'" aria-label="Google OAuth client ID"> <button onclick="cid=$(\'#cid\').value.trim();LS(\'cs_cid\',cid);toast(\'Saved\')">Save ID</button> <button class="p" onclick="connect()">Add Google account</button>';
- let T=0,U=0;accts.forEach(a=>{T+=a.limit||0;U+=a.usage||0});
- $('#pool').innerHTML=accts.length?'<div><b>'+fmt(U)+'</b> used of <b>'+fmt(T)+'</b> across '+accts.length+' account'+(accts.length>1?'s':'')+'</div><div class="bar" role="img" aria-label="Pooled storage">'+
-  accts.map((a,i)=>'<i style="width:'+(T?a.usage/T*100:0)+'%;background:var(--c'+i%5+')"></i>').join('')+'</div><div class="legend">'+
-  accts.map((a,i)=>'<span><i class="dot" style="background:var(--c'+i%5+')"></i>'+esc(a.email)+' <span class="mut">'+fmt(a.usage)+' / '+fmt(a.limit||INF)+'</span>'+
-   (ok(a)?'':' <button onclick="connect(\''+esc(a.email)+'\')">Reconnect</button>')+' <button class="d" onclick="drop(\''+esc(a.email)+'\')">Remove</button></span>').join('')+'</div>'
-  :'<span class="mut">No accounts connected yet. Each account adds its free Drive storage to the pool.</span>';
- // folders
- const dirs=new Set();[...files.map(f=>f.dir),...extra].forEach(p=>{let s='';p.split('/').filter(Boolean).forEach(x=>{s+='/'+x;dirs.add(s)})});
- const par=p=>p.slice(0,p.lastIndexOf('/'))||'/';
- const sub=[...dirs].filter(p=>par(p)===cwd).sort(),here=files.filter(f=>f.dir===cwd).sort((a,b)=>a.name.localeCompare(b.name));
- let acc='',cr='<a onclick="go(\'/\')">All files</a>';cwd.split('/').filter(Boolean).forEach(x=>{acc+='/'+x;cr+=' / <a onclick="go(\''+esc(acc)+'\')">'+esc(x)+'</a>'});$('#crumbs').innerHTML=cr;
- $('#list').innerHTML=sub.length+here.length?'<table>'+sub.map(p=>'<tr><td class="n"><a style="cursor:pointer;color:var(--ac)" onclick="go(\''+esc(p)+'\')">📁 '+esc(p.split('/').pop())+'</a></td><td></td><td></td></tr>').join('')+
-  here.map(f=>'<tr><td class="n">'+esc(f.name)+'<div class="mut" style="font-size:12px">'+esc(f.acct)+'</div></td><td class="mut">'+fmt(f.size)+'</td><td class="a"><button onclick="dl(\''+f.id+'\')">Download</button> <button onclick="ren(\''+f.id+'\')">Rename</button> <button onclick="mv(\''+f.id+'\')">Move</button> <button class="d" onclick="rm(\''+f.id+'\')">Delete</button></td></tr>').join('')+'</table>'
-  :'<div class="empty">'+(accts.some(ok)?'This folder is empty. Drop files here or press Upload files.':'Add a Google account, then drop files here.')+'</div>'}
-function drop(e){if(confirm('Remove '+e+' from CloudShelf? Files stay in that Drive.')){accts=accts.filter(a=>a.email!==e);save();sync()}}
-render();
-(()=>{const o=location.origin;
- if(o==='null'||location.protocol==='file:')$('#origin').innerHTML='<b>This page was opened as a file, and Google blocks sign-in from files.</b> Put it in a folder, run <code>python3 -m http.server 8000</code> there, then open <code>http://localhost:8000/cloudshelf.html</code>.';
- else $('#orig').textContent=o;
- if(!cid)$('#help').open=true})();
+ for(const a of accts.filter(ok)){let pt='';try{do{const j=await api(D+'?pageSize=1000&fields=nextPageToken,files(id,name,size,description,appProperties)&q='+encodeURIComponent("appProperties has { key='cs' and value='1' } and trashed=false")+(pt?'&pageToken='+pt:''),a.token);
+  j.files.forEach(f=>{const p=f.appProperties||{},e=p.enc==='1';out.push({id:f.id,name:f.name,size:+f.size||0,dir:p.dir||'/',acct:a.email,enc:e,raw:e?(f.description||'').replace(/^cse1:/,''):'',osize:+f.size||0})});pt=j.nextPageToken}while(pt)}catch(e){toast(e.message,1)}}
+ files=out;await resolve();if(sel&&!files.some(f=>f.id===sel))sel=null;render()}
+async function resolve(){await Promise.all(files.filter(f=>f.enc).map(async f=>{try{if(!KEY)throw 0;const m=await openS(f.raw);Object.assign(f,{name:m.n,dir:m.d,osize:m.s,mime:m.t,locked:false})}catch(e){Object.assign(f,{name:'🔒 Encrypted file',dir:'/',osize:f.size,locked:true})}}))}
+/* ---------- encryption (AES-256-GCM, PBKDF2 passphrase) ---------- */
+const te=new TextEncoder(),td=new TextDecoder(),CH=4*1024*1024;
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pass,salt){const m=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function sealS(obj){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,te.encode(JSON.stringify(obj)))),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64(o)}
+async function openS(s){const u=unb64(s);return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},KEY,u.subarray(12))))}
+const aad=(i,last)=>{const a=new Uint8Array(5);new DataView(a.buffer).setUint32(0,i);a[4]=last?1:0;return a};
+async function encFile(f){const h=new Uint8Array(4);new DataView(h.buffer).setUint32(0,CH);const parts=[te.encode('CSE1'),h],n=Math.max(1,Math.ceil(f.size/CH));
+ for(let i=0;i<n;i++){const pt=await f.slice(i*CH,(i+1)*CH).arrayBuffer(),iv=crypto.getRandomValues(new Uint8Array(12));parts.push(iv,await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(i,i===n-1)},KEY,pt))}
+ return new Blob(parts)}
+async function decBlob(b){const h=new Uint8Array(await b.slice(0,8).arrayBuffer());if(td.decode(h.subarray(0,4))!=='CSE1')throw new Error('Not a CloudShelf encrypted file.');
+ const ch=new DataView(h.buffer).getUint32(4),step=ch+28,n=Math.max(1,Math.ceil((b.size-8)/step)),parts=[];
+ for(let i=0;i<n;i++){const s=8+i*step,u=new Uint8Array(await b.slice(s,Math.min(s+step,b.size)).arrayBuffer());parts.push(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12),additionalData:aad(i,i===n-1)},KEY,u.subarray(12)))}
+ return new Blob(parts)}
+const VQ=encodeURIComponent("appProperties has { key='cs' and value='v' } and trashed=false");
+async function findVault(){for(const a of accts.filter(ok)){const j=await api(D+'?fields=files(id,appProperties)&q='+VQ,a.token);if(j.files[0])return j.files[0].appProperties}return null}
+async function putVault(a){const j=await api(D+'?fields=files(id)&q='+VQ,a.token);if(j.files.length)return;
+ await api(D+'?fields=id',a.token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'cloudshelf-vault',appProperties:{cs:'v',salt:VAULT.salt,chk:VAULT.chk}})})}
+async function askUnlock(){if(KEY)return true;if(!accts.some(ok)){toast('Connect a Google account first.',1);return false}
+ try{const v=VAULT||await findVault();
+  if(v){const r=await dlg({title:'Unlock encryption',msg:'Enter your encryption passphrase to read and write encrypted files.',fields:[{name:'p',label:'Passphrase',type:'password'}],ok:'Unlock'});if(!r)return false;
+   KEY=await derive(r.p,unb64(v.salt));let good=false;try{good=(await openS(v.chk))==='cloudshelf-ok'}catch(e){}if(!good){KEY=null;throw new Error('Wrong passphrase.')}VAULT={salt:v.salt,chk:v.chk}}
+  else{const r=await dlg({title:'Set up encryption',msg:'Choose a passphrase. <b>If you forget it, encrypted files cannot be recovered.</b> Nobody, including Google, can reset it.',fields:[{name:'p',label:'Passphrase (at least 10 characters)',type:'password'},{name:'p2',label:'Repeat passphrase',type:'password'}],ok:'Create'});if(!r)return false;
+   if(r.p.length<10)throw new Error('Use at least 10 characters.');if(r.p!==r.p2)throw new Error('Passphrases do not match.');
+   const salt=crypto.getRandomValues(new Uint8Array(16));KEY=await derive(r.p,salt);VAULT={salt:b64(salt),chk:await sealS('cloudshelf-ok')}}
+  await Promise.all(accts.filter(ok).map(putVault));await resolve();render();toast('Encryption unlocked');return true}
+ catch(e){toast(e.message,1);return false}}
+async function lockNow(){KEY=null;await resolve();render();toast('Locked. Encrypted names are hidden.')}
+/* ---------- file operations ---------- */
+const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+async function upAll(fl){for(const f of fl)await up(f).catch(e=>toast(f.name+': '+e.message,1))}
+async function up(f){const enc=P.encDefault;if(enc&&!await askUnlock())throw new Error('Unlock encryption first, or turn off Encrypt.');
+ const x={name:f.name,acct:'',p:0,st:'Preparing'};xfers.push(x);if(!P.botOpen){P.botOpen=true;savePrefs()}render();
+ try{let body=f;if(enc){x.st='Encrypting';renderBottom();body=await encFile(f)}const size=body.size;
+  const c=accts.filter(ok).filter(a=>free(a)>=size).sort((a,b)=>free(b)-free(a))[0];
+  if(!c)throw new Error(accts.some(ok)?'No connected account has '+fmt(size)+' free.':'Connect a Google account first.');
+  x.acct=c.email;x.st='Uploading';renderBottom();
+  const md=enc?{name:'cs-'+rnd()+'.bin',description:'cse1:'+await sealS({n:f.name,d:cwd,s:f.size,t:f.type}),appProperties:{cs:'1',enc:'1'}}:{name:f.name,appProperties:{cs:'1',dir:cwd}};
+  const s=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id',c.token,{method:'POST',raw:1,headers:{'Content-Type':'application/json','X-Upload-Content-Type':enc?'application/octet-stream':(f.type||'application/octet-stream'),'X-Upload-Content-Length':size},body:JSON.stringify(md)});
+  await new Promise((res,rej)=>{const r=new XMLHttpRequest();r.open('PUT',s.headers.get('Location'));r.upload.onprogress=e=>{x.p=e.loaded/e.total;renderBottom()};
+   r.onload=()=>r.status<300?res():rej(new Error('Upload failed ('+r.status+')'));r.onerror=()=>rej(new Error('Network error during upload'));r.send(body)});
+  c.usage+=size;saveAccts();x.st='Done';x.p=1;await sync()}
+ catch(e){x.st='Failed: '+e.message;throw e}finally{x.done=true;renderBottom();renderStatus()}}
+const fileOf=id=>files.find(f=>f.id===id);
+async function dl(f){if(f.locked&&!await askUnlock())return;try{const r=await api(D+'/'+f.id+'?alt=media',tok(f.acct).token,{raw:1});let b=await r.blob();if(f.enc)b=await decBlob(b);
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9e4)}catch(e){toast(e.message,1)}}
+const patch=(f,body)=>api(D+'/'+f.id,tok(f.acct).token,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function setMeta(f,n,d){if(f.enc)await patch(f,{description:'cse1:'+await sealS({n,d,s:f.osize,t:f.mime})});else await patch(f,{name:n,appProperties:{dir:d}})}
+async function ren(f){if(f.locked&&!await askUnlock())return;const r=await dlg({title:'Rename file',fields:[{name:'n',label:'Name',value:f.name}],ok:'Rename'});if(!r||!r.n||r.n===f.name)return;try{await setMeta(f,r.n,f.dir);await sync();toast('Renamed')}catch(e){toast(e.message,1)}}
+async function mv(f){if(f.locked&&!await askUnlock())return;const r=await dlg({title:'Move file',msg:'Folder path, for example /Taxes/2026',fields:[{name:'d',label:'Folder',value:f.dir}],ok:'Move'});if(!r)return;
+ const d='/'+r.d.split('/').filter(Boolean).join('/');try{await setMeta(f,f.name,d);await sync();toast('Moved')}catch(e){toast(e.message,1)}}
+async function rm(f){if(P.confirmDel){const r=await dlg({title:'Delete file?',msg:'"'+esc(f.name)+'" will be permanently deleted from Google Drive.',ok:'Delete',danger:true});if(!r)return}
+ try{await api(D+'/'+f.id,tok(f.acct).token,{method:'DELETE',raw:1});const a=tok(f.acct);a.usage=Math.max(0,a.usage-f.size);saveAccts();await sync();toast('Deleted')}catch(e){toast(e.message,1)}}
+async function mkdir(){const r=await dlg({title:'New folder',fields:[{name:'n',label:'Name'}],ok:'Create'});if(!r||!r.n)return;const p=(cwd==='/'?'':cwd)+'/'+r.n.replace(/\//g,'-');if(!extra.includes(p))extra.push(p);LS('cs_dirs',extra);go(p)}
+async function dropAcct(e){const r=await dlg({title:'Remove account?',msg:esc(e)+' is removed from CloudShelf. Its files stay in that Drive.',ok:'Remove',danger:true});if(r){accts=accts.filter(a=>a.email!==e);saveAccts();sync()}}
+/* ---------- rendering ---------- */
+const dirsOf=()=>{const s=new Set();[...files.map(f=>f.dir),...extra].forEach(p=>{let a='';p.split('/').filter(Boolean).forEach(x=>{a+='/'+x;s.add(a)})});return[...s].sort()};
+const par=p=>p.slice(0,p.lastIndexOf('/'))||'/';
+function go(d){cwd=d;query='';$('#q').value='';render()}
+function render(){renderSide();renderList();renderProps();renderBottom();renderStatus()}
+function renderStatus(){let T=0,U=0;accts.forEach(a=>{T+=a.limit||0;U+=a.usage||0});
+ $('#st-pool').textContent=accts.length?fmt(U)+' of '+fmt(T)+' used · '+accts.length+' account'+(accts.length>1?'s':''):'No accounts connected';
+ const v=$('#st-vault');v.textContent=KEY?'🔓 Encryption unlocked':'🔒 Encryption locked';$('#bvault').textContent=KEY?'🔓 Lock':'🔒 Unlock';
+ const act=xfers.filter(x=>!x.done);$('#st-prog').hidden=!act.length;if(act.length)$('#st-prog').value=act.reduce((s,x)=>s+x.p,0)/act.length;
+ $('#encchk').checked=P.encDefault;updateVaultUI()}
+function welcome(){const s=[[!!cid,'Add your Google client ID','setup','Open setup'],[accts.length>0,'Connect a Google account','connect','Add account'],[files.length>0,'Upload your first file','upload','Upload']];
+ return'<div class="wl"><b>Welcome</b><p class="mut">Pool the free storage of several Google accounts. Three steps to start. Tip: drop files anywhere to upload, or press Ctrl+K to search.</p><ol>'+s.map(x=>'<li class="'+(x[0]?'done':'')+'">'+x[1]+(x[0]?' ✓':' <button data-act="'+x[2]+'">'+x[3]+'</button>')+'</li>').join('')+'</ol></div>'}
+function renderSide(){const el=$('#sidein'),sec=P.section;$$('#rail [data-sec]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.sec===sec&&P.sideOpen)));
+ $('#side').classList.toggle('closed',!P.sideOpen);$('#hs').hidden=!P.sideOpen||innerWidth<=700;
+ if(sec==='files'){const ds=dirsOf();el.innerHTML='<div class="sh"><h2>Files</h2><span class="badge" title="'+files.length+' files in '+ds.length+' folders">'+files.length+'</span></div>'+(files.length?'':welcome())+
+  '<div role="tree"><button class="tr'+(cwd==='/'?' on':'')+'" data-go="/">📁 <span>All files</span></button>'+ds.map(d=>'<button class="tr'+(cwd===d?' on':'')+'" data-go="'+esc(d)+'" style="padding-left:'+(12+14*(d.split('/').length-2))+'px">📁 <span>'+esc(d.split('/').pop())+'</span><small class="mut">'+files.filter(f=>f.dir===d).length+'</small></button>').join('')+'</div>'}
+ else{el.innerHTML='<div class="sh"><h2>Accounts</h2><span class="badge">'+accts.length+'</span></div>'+accts.map(a=>'<div class="ac"><b>'+esc(a.email)+'</b><div class="bar"><i style="width:'+(a.limit?a.usage/a.limit*100:0)+'%"></i></div><small class="mut">'+fmt(a.usage||0)+' of '+fmt(a.limit||INF)+'</small><div class="rowf" style="margin-top:6px">'+(ok(a)?'<span class="chip">✓ Connected</span>':'<button data-act="reconnect" data-e="'+esc(a.email)+'">Reconnect</button>')+'<button class="dng" data-act="remove" data-e="'+esc(a.email)+'">Remove</button></div></div>').join('')+
+  '<div class="ac"><button class="p" data-act="connect">Add Google account</button></div><div class="ac"><b>Encryption</b><p class="mut" style="margin:4px 0 8px">'+(KEY?'Unlocked. New uploads can be encrypted.':'Locked. Encrypted file names are hidden.')+'</p><button data-act="vault">'+(KEY?'Lock now':'Unlock or set up')+'</button></div>'}}
+function renderList(){const q=fold(query.trim()),ds=q?[]:dirsOf().filter(d=>par(d)===cwd),fl=(q?files.filter(f=>fold(f.name).includes(q)):files.filter(f=>f.dir===cwd)).sort((a,b)=>a.name.localeCompare(b.name));
+ let acc='',cr='<a data-go="/">All files</a>';if(!q)cwd.split('/').filter(Boolean).forEach(x=>{acc+='/'+x;cr+=' / <a data-go="'+esc(acc)+'">'+esc(x)+'</a>'});$('#crumbs').innerHTML=q?'Search results for “'+esc(query.trim())+'”':cr;
+ $('#list').innerHTML=ds.length+fl.length?ds.map(d=>'<div class="r" role="option" tabindex="0" data-go="'+esc(d)+'"><span>📁</span><span class="nm">'+esc(d.split('/').pop())+'</span></div>').join('')+
+  fl.map(f=>'<div class="r" role="option" tabindex="0" data-id="'+f.id+'" aria-selected="'+(f.id===sel)+'"><span>'+(f.enc?'🔒':'📄')+'</span><span class="nm">'+esc(f.name)+(P.showAcct?'<br><small>'+esc(f.acct)+(q?' · '+esc(f.dir):'')+'</small>':'')+'</span><small>'+fmt(f.osize)+'</small></div>').join('')
+  :'<div class="empty">'+(q?'No files match “'+esc(query.trim())+'”.':accts.some(ok)?'This folder is empty. Drop files here or press Upload.':accts.length?'Reconnect your account to see files.':'Add a Google account, then drop files here.')+'</div>'}
+function renderProps(){const el=$('#props'),f=fileOf(sel);el.classList.toggle('closed',!P.propOpen);$('#hp').hidden=!P.propOpen||innerWidth<=900;
+ el.innerHTML='<div class="bh"><b>Details</b><button data-act="pclose" aria-label="Close details">×</button></div>'+(f?'<div class="pb"><h3 style="margin-top:0;word-break:break-word">'+esc(f.name)+'</h3><dl><dt>Size</dt><dd>'+fmt(f.osize)+'</dd><dt>Folder</dt><dd>'+esc(f.dir)+'</dd><dt>Account</dt><dd>'+esc(f.acct)+'</dd><dt>Protection</dt><dd>'+(f.enc?(f.locked?'🔒 Encrypted (locked)':'🔒 Encrypted, AES-256-GCM'):'Not encrypted')+'</dd></dl></div><div class="pf"><button class="p" data-act="dl">Download</button><button data-act="ren">Rename</button><button data-act="mv">Move</button><button class="dng" data-act="rm">Delete</button></div>':'<div class="pb mut">Select a file to see its details.</div>')}
+function renderBottom(){const b=$('#bottom');document.documentElement.style.setProperty('--bot-h',P.botOpen?P.bot+'px':'0px');$('#hb').hidden=!P.botOpen;
+ b.innerHTML=P.botOpen?'<div class="bh"><b>Transfers</b><button data-act="bclose" aria-label="Close transfers">×</button></div>'+(xfers.length?xfers.slice().reverse().map(x=>'<div class="xf"><b>'+esc(x.name)+'</b> <span class="mut">'+esc(x.acct)+' · '+esc(x.st)+'</span><progress max="1" value="'+x.p+'"></progress></div>').join(''):'<div class="empty">No transfers yet.</div>'):''}
+/* ---------- events ---------- */
+function openProps(){if(!P.propOpen){P.propOpen=true;savePrefs()}}
+$('#list').addEventListener('click',e=>{const r=e.target.closest('.r');if(!r)return;if(r.dataset.go)return go(r.dataset.go);sel=r.dataset.id;openProps();render()});
+$('#list').addEventListener('dblclick',e=>{const r=e.target.closest('[data-id]');if(r)dl(fileOf(r.dataset.id))});
+$('#list').addEventListener('keydown',e=>{const rows=$$('#list .r'),i=rows.indexOf(document.activeElement);if(i<0)return;const f=fileOf(document.activeElement.dataset.id);
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();rows[Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus()}
+ else if(e.key==='Home'){e.preventDefault();rows[0].focus()}else if(e.key==='End'){e.preventDefault();rows.at(-1).focus()}
+ else if(e.key==='Enter'){e.preventDefault();document.activeElement.click()}else if(f&&e.key==='F2'){e.preventDefault();ren(f)}else if(f&&e.key==='M'||f&&e.key==='m'){mv(f)}else if(f&&e.key==='Delete')rm(f)});
+$('#crumbs').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a)go(a.dataset.go)});
+$('#sidein').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='setup')openSettings('accounts');else if(a==='connect')connect();else if(a==='upload')$('#file').click();else if(a==='reconnect')connect(b.dataset.e);else if(a==='remove')dropAcct(b.dataset.e);else if(a==='vault')KEY?lockNow():askUnlock()});
+$('#props').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,f=fileOf(sel);if(a==='pclose'){P.propOpen=false;savePrefs();render()}else if(f){({dl,ren,mv,rm})[a](f)}});
+$('#bottom').addEventListener('click',e=>{if(e.target.closest('[data-act=bclose]')){P.botOpen=false;savePrefs();render()}});
+$('#st-x').onclick=()=>{P.botOpen=!P.botOpen;savePrefs();render()};
+$('#bprops').onclick=()=>{P.propOpen=!P.propOpen;savePrefs();render()};
+$('#bvault').onclick=()=>KEY?lockNow():askUnlock();$('#newdir').onclick=mkdir;
+$('#encchk').onchange=e=>{P.encDefault=e.target.checked;savePrefs();if(P.encDefault&&!KEY)askUnlock().then(o=>{if(!o){P.encDefault=false;savePrefs();renderStatus()}})};
+$('#file').onchange=e=>{upAll([...e.target.files]);e.target.value=''};
+$('#q').addEventListener('input',e=>{query=e.target.value;renderList()});$('#q').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';query='';renderList()}});
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;if(P.section===b.dataset.sec)P.sideOpen=!P.sideOpen;else{P.section=b.dataset.sec;P.sideOpen=true}savePrefs();renderSide()});
+$('#mainarea').addEventListener('click',e=>{if(innerWidth<=900&&P.propOpen&&!e.target.closest('.r')&&!e.target.closest('#props')){P.propOpen=false;renderProps()}});
+let dc=0;addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dc++;$('#drop').hidden=false}});addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;if(e.dataTransfer.files.length)upAll([...e.dataTransfer.files])});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!$('#settings').open){e.preventDefault();$('#q').focus()}});
+/* ---------- resizable panels ---------- */
+function resizer(h,{prop,min,max,def,axis,sign,key,open}){const root=document.documentElement,inc=axis==='x'?(sign>0?'ArrowRight':'ArrowLeft'):'ArrowUp',dec=axis==='x'?(sign>0?'ArrowLeft':'ArrowRight'):'ArrowDown';
+ const set=v=>{v=Math.max(min,Math.min(max(),Math.round(v)));root.style.setProperty(prop,v+'px');P[key]=v;h.setAttribute('aria-valuenow',v);h.setAttribute('aria-valuemin',min);h.setAttribute('aria-valuemax',Math.round(max()));return v};
+ h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);const s=axis==='x'?e.clientX:e.clientY,v0=P[key];document.body.classList.add('dragging');h.classList.add('on');
+  const mv=ev=>set(v0+sign*((axis==='x'?ev.clientX:ev.clientY)-s)),up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);document.body.classList.remove('dragging');h.classList.remove('on');savePrefs()};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)});
+ h.addEventListener('keydown',e=>{const st=e.shiftKey?48:16;let v=P[key];if(e.key===inc)v+=st;else if(e.key===dec)v-=st;else if(e.key==='Home')v=min;else if(e.key==='End')v=max();else return;e.preventDefault();set(v);savePrefs()});
+ h.addEventListener('dblclick',()=>{set(key==='bot'&&P.bot<max()-5?max():def);savePrefs()});set(P[key]);return set}
+resizer($('#hs'),{prop:'--side-w',min:220,max:()=>Math.min(600,innerWidth*.5),def:320,axis:'x',sign:1,key:'side'});
+resizer($('#hp'),{prop:'--prop-w',min:320,max:()=>560,def:380,axis:'x',sign:-1,key:'prop'});
+const setBot=resizer($('#hb'),{prop:'--bot-h',min:150,max:()=>Math.max(150,$('#mainarea').clientHeight-160),def:240,axis:'y',sign:-1,key:'bot'});
+addEventListener('resize',()=>{setBot(P.bot);renderSide();renderProps()});
+new ResizeObserver(()=>{}).observe($('#mainarea'));
+/* ---------- settings ---------- */
+const CATS=[['general','General'],['appearance','Appearance'],['security','Security'],['accounts','Accounts'],['data','Data and Storage'],['about','About']];
+let thq='',thf='all',editId=null;
+const row=(id,label,help,kw,ctl)=>'<div class="setting" data-setting data-keywords="'+esc(kw)+'"><label class="setting-label" for="'+id+'">'+label+'</label><p class="setting-help">'+help+'</p>'+ctl+'</div>';
+const sel_=(id,opts,cur)=>'<select id="'+id+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+const chk=(id,cur,t)=>'<div class="tg"><input type="checkbox" id="'+id+'"'+(cur?' checked':'')+'><span>'+t+'</span></div>';
+const buildText=()=>BUILD_STAMP!=='unknown'?'Build '+BUILD_STAMP:'Build unknown · v'+BUILD_VERSION+' ('+BUILD_NOTE+')';
+function buildPanels(){const hc=(a,b)=>'<div class="cbg">'+'</div>';
+ return{
+ general:'<h3>General</h3>'+row('s-del','Confirm before deleting','Ask first when you delete a file from Google Drive.','delete remove confirm warning',chk('s-del',P.confirmDel,'Ask before deleting'))+row('s-acct','Show account under file names','Shows which Google account holds each file.','account email owner list',chk('s-acct',P.showAcct,'Show account')),
+ appearance:'<h3>Appearance</h3>'+row('s-mode','Colour mode','Follow your device or choose a fixed mode. Your theme is kept.','dark night light system theme mode',sel_('s-mode',[['system','System'],['light','Light'],['dark','Dark']],P.mode))+
+  '<div class="setting" data-setting data-keywords="theme gallery palette colours '+esc(allThemes().map(t=>t.name).join(' '))+'"><span class="setting-label" id="thl">Theme</span><p class="setting-help">Choose from '+allThemes().length+' themes. A theme adapts to the mode you picked.</p><div class="rowf"><input id="thq" type="search" placeholder="Search themes" aria-label="Search themes">'+sel_('thf',FAMS,thf)+'<span class="mut" id="thcount"></span></div><div id="thgrid" role="group" aria-labelledby="thl"></div></div>'+
+  '<div class="setting" data-setting data-keywords="accent colour color highlight custom"><span class="setting-label">Accent colour</span><p class="setting-help">Buttons, links, focus rings and selection use this colour.</p><div class="rowf" id="accsw">'+ACC.map(a=>'<button type="button" class="sw" data-c="'+a[1]+'" style="background:'+a[1]+'" aria-label="'+a[0]+'" title="'+a[0]+'" aria-pressed="false"></button>').join('')+'</div><div class="rowf" style="margin-top:8px"><label>Custom <input type="color" id="acc-c" value="#2563eb"></label><button type="button" id="acc-r">Use theme accent</button></div></div>'+
+  row('s-den','Density','Row height in lists.','compact comfortable spacious spacing',sel_('s-den',[['compact','Compact'],['comfortable','Comfortable'],['spacious','Spacious']],P.density))+
+  row('s-rad','Corners','How round buttons and inputs are.','sharp subtle rounded pill radius',sel_('s-rad',[['sharp','Sharp'],['subtle','Subtle'],['rounded','Rounded'],['pill','Pill']],P.radius))+
+  row('s-fnt','Text size','Scales text across the app.','font size small large',sel_('s-fnt',[['small','Small'],['default','Default'],['large','Large'],['xl','Extra large']],P.font))+
+  row('s-mot','Motion','Reduce or turn off panel animations.','animation reduced motion',sel_('s-mot',[['system','System'],['reduced','Reduced'],['off','Off']],P.motion))+
+  '<div class="setting" data-setting data-keywords="custom theme builder create colours background surface text"><span class="setting-label">Custom theme builder</span><p class="setting-help">Create your own theme. It appears in the Custom filter above.</p><div class="cbg"><label>Name<input id="cb-n" type="text" value="My theme"></label><label>Base mode'+sel_('cb-m',[['l','Light'],['d','Dark']],'l')+'</label><label>Background<input type="color" id="cb-bg" value="#f6f7fb"></label><label>Surface<input type="color" id="cb-s" value="#ffffff"></label><label>Text<input type="color" id="cb-t" value="#202432"></label><label>Accent<input type="color" id="cb-a" value="#536dfe"></label></div><p id="cb-w" class="warnm" role="status"></p><div class="rowf"><button type="button" class="p" id="cb-save">Save theme</button><button type="button" id="cb-new">New</button></div><div id="cbl" style="margin-top:8px"></div></div>',
+ security:'<h3>Security</h3>'+'<div class="setting" data-setting data-keywords="encryption passphrase password lock unlock vault"><span class="setting-label">Encryption</span><p class="setting-help" id="vstat"></p><div class="rowf"><button type="button" id="v-btn"></button></div></div>'+
+  row('s-enc','Encrypt new uploads','Encrypts file contents and file names in your browser before upload. Drive only sees random bytes and a random file name.','encrypt aes upload privacy default',chk('s-enc',P.encDefault,'Encrypt uploads by default'))+
+  '<div class="setting" data-setting data-keywords="how encryption works aes gcm pbkdf2 recover forgot"><span class="setting-label">How it works</span><p class="setting-help">A key is derived from your passphrase (PBKDF2, 600,000 rounds) and never stored. Contents use AES-256-GCM in 4 MB chunks. Names and folders are sealed inside each file’s description. Forget the passphrase and the files are gone for good. Unencrypted files stay readable in Drive.</p></div>',
+ accounts:'<h3>Accounts</h3>'+row('s-cid','Google client ID','The OAuth client ID you create once in Google Cloud. It is stored in this browser only.','client id oauth google cloud',
+  '<div class="rowf"><input id="s-cid" type="text" value="'+esc(cid)+'" placeholder="…apps.googleusercontent.com" style="flex:1;min-width:200px"><button type="button" id="cid-save">Save ID</button></div>')+
+  '<div class="setting" data-setting data-keywords="add connect google account sign in"><span class="setting-label">Add a Google account</span><p class="setting-help">Opens Google’s account picker. Repeat for each account in the pool.</p><button type="button" class="p" id="acc-add">Add Google account</button></div>'+
+  '<div class="setting" data-setting data-keywords="setup steps google cloud console project drive api consent audience publish test users origin"><span class="setting-label">Google setup steps (one time, free)</span><p class="setting-help" id="origin"></p><ol><li>Open <a href="https://console.cloud.google.com" target="_blank" rel="noopener">Google Cloud Console</a> and create a new project.</li><li>In <b>APIs and Services, Library</b>, enable <b>Google Drive API</b>.</li><li>In <b>Google Auth Platform</b>, choose <b>Get started</b>, enter an app name and your email, and choose <b>External</b>.</li><li>In <b>Clients</b>, create a <b>Web application</b> client. Add <code id="orig"></code> under <b>Authorized JavaScript origins</b>. Leave redirect URIs empty.</li><li>Copy the client ID into the box above and press Save ID.</li><li>Under <b>Audience</b>, press <b>Publish app</b>, or add each Gmail address as a test user.</li><li>Press <b>Add Google account</b> and tick the Drive permission box on Google’s screen.</li></ol></div>',
+ data:'<h3>Data and Storage</h3>'+row('d-exp','Export settings','Downloads your preferences and custom themes as JSON. Tokens and passphrases are never included.','export backup json settings',
+  '<button type="button" id="d-exp">Export settings</button>')+row('d-imp','Import settings','Loads a settings file. Values are checked before they are applied.','import restore json settings','<input type="file" id="d-imp" accept="application/json">')+
+  row('d-rst','Reset local data','Clears settings, themes, folders and the client ID from this browser. Files in Google Drive are not touched.','reset clear delete local storage','<button type="button" class="dng" id="d-rst">Reset local data</button>'),
+ about:'<h3>About</h3><div class="setting" data-setting data-keywords="version build date time stamp about"><span class="setting-label">Build</span><p class="setting-help" id="s-build"></p></div><div class="setting" data-setting data-keywords="permissions scope privacy drive file access"><span class="setting-label">Permissions</span><p class="setting-help">CloudShelf asks only for access to files it creates (drive.file) and your email address. Everything runs in this browser. There is no server.</p></div>'}}
+let sCat='general',sQuery='',sRes=[],sAct=0,sSearching=false,sScroll=0,flash;
+function initSettings(){const pn=buildPanels();$('#snav').innerHTML=CATS.map(c=>'<button type="button" data-category="'+c[0]+'">'+c[1]+'</button>').join('');
+ $('#spanels').innerHTML=CATS.map(c=>'<section data-panel="'+c[0]+'" hidden>'+pn[c[0]]+'</section>').join('');
+ gallery();accSel();cbList();cbWarn();$('#s-build').textContent=buildText();
+ const o=location.origin;if(location.protocol==='file:'||o==='null')$('#origin').innerHTML='<b>This page was opened as a file, and Google blocks sign-in from files.</b> Run <code>python3 -m http.server 8000</code> in this folder and open <code>http://localhost:8000</code>.';else $('#orig').textContent=o;
+ const S=$('#settings'),on=(id,ev,fn)=>$('#'+id).addEventListener(ev,fn),pref=(k,v)=>{P[k]=v;savePrefs()};
+ on('s-del','change',e=>pref('confirmDel',e.target.checked));on('s-acct','change',e=>{pref('showAcct',e.target.checked);renderList()});
+ on('s-mode','change',e=>{pref('mode',e.target.value);applyAppearance();gallery();accSel()});
+ on('s-den','change',e=>{pref('density',e.target.value);applyAppearance()});on('s-rad','change',e=>{pref('radius',e.target.value);applyAppearance()});on('s-fnt','change',e=>{pref('font',e.target.value);applyAppearance()});on('s-mot','change',e=>{pref('motion',e.target.value);applyAppearance()});
+ on('thq','input',e=>{thq=e.target.value;gallery()});on('thf','change',e=>{thf=e.target.value;gallery()});
+ on('thgrid','click',e=>{const b=e.target.closest('[data-t]');if(b){pref('theme',b.dataset.t);applyAppearance();gallery()}});
+ on('accsw','click',e=>{const b=e.target.closest('[data-c]');if(b){pref('accent',b.dataset.c);applyAppearance();gallery();accSel()}});
+ on('acc-c','input',e=>{pref('accent',e.target.value);applyAppearance();accSel()});on('acc-r','click',()=>{pref('accent',null);applyAppearance();gallery();accSel()});
+ ['cb-n','cb-m','cb-bg','cb-s','cb-t','cb-a'].forEach(i=>on(i,'input',cbWarn));on('cb-save','click',cbSave);on('cb-new','click',()=>{editId=null;$('#cb-n').value='My theme';cbWarn()});
+ on('cbl','click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;const t=C.find(x=>x.id===b.dataset.id);if(!t)return;
+  if(b.dataset.cb==='edit'||b.dataset.cb==='dup'){editId=b.dataset.cb==='edit'?t.id:null;$('#cb-n').value=t.name+(b.dataset.cb==='dup'?' copy':'');$('#cb-m').value=t.mode;$('#cb-bg').value=t.bg;$('#cb-s').value=t.surface;$('#cb-t').value=t.text;$('#cb-a').value=t.accent;cbWarn()}
+  else dlg({title:'Delete theme?',msg:esc(t.name),ok:'Delete',danger:true}).then(r=>{if(r){C=C.filter(x=>x.id!==t.id);LS('cs_themes',C);if(P.theme===t.id)pref('theme','classic-light');applyAppearance();gallery();cbList()}})});
+ on('v-btn','click',()=>KEY?lockNow():askUnlock());on('s-enc','change',e=>{pref('encDefault',e.target.checked);if(e.target.checked&&!KEY)askUnlock().then(o=>{if(!o){pref('encDefault',false);e.target.checked=false}});renderStatus()});
+ on('cid-save','click',()=>{cid=$('#s-cid').value.trim();LS('cs_cid',cid);toast('Client ID saved');render()});on('acc-add','click',()=>connect());
+ on('d-exp','click',()=>{const b=new Blob([JSON.stringify({prefs:P,themes:C},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cloudshelf-settings.json';a.click()});
+ on('d-imp','change',async e=>{try{const j=JSON.parse(await e.target.files[0].text()),bad=[];for(const k in j.prefs||{})if(k in P&&typeof j.prefs[k]===typeof P[k])P[k]=j.prefs[k];else if(k in P&&P[k]===null&&(j.prefs[k]===null||/^#[0-9a-f]{6}$/i.test(j.prefs[k])))P[k]=j.prefs[k];
+  C=(j.themes||[]).filter(t=>t&&['bg','surface','text','accent'].every(k=>/^#[0-9a-f]{6}$/i.test(t[k]))&&['l','d'].includes(t.mode)).map(t=>({id:'c-'+rnd(),name:String(t.name||'Imported').slice(0,40),mode:t.mode,bg:t.bg,surface:t.surface,text:t.text,accent:t.accent,fam:'custom',custom:1}));
+  savePrefs();LS('cs_themes',C);applyAppearance();toast('Settings imported');location.reload()}catch(err){toast('Could not import: '+err.message,1)}});
+ on('d-rst','click',async()=>{const r=await dlg({title:'Reset local data?',msg:'Settings, custom themes, folders and the client ID are cleared from this browser. Files in Google Drive are not touched.',ok:'Reset',danger:true});if(r){Object.keys(localStorage).filter(k=>k.startsWith('cs_')).forEach(k=>localStorage.removeItem(k));location.reload()}});
+ /* search (settings only) */
+ const I=$('#sq'),L=$('#sres'),ST=$('#sstatus'),CT=$('#scont'),tabs=$$('#snav [data-category]'),panels=$$('#spanels [data-panel]');
+ const idx=()=>panels.flatMap(p=>{const cat=p.dataset.panel,cl=tabs.find(t=>t.dataset.category===cat).textContent;return $$('[data-setting]',p).map(r=>({row:r,cat,cl,label:(r.querySelector('.setting-label')?.textContent||'').trim(),help:(r.querySelector('.setting-help')?.textContent||'').trim(),kw:r.dataset.keywords||'',opt:$$('option',r).map(o=>o.textContent).join(' ')}))});
+ const score=(it,ws)=>{const f=[[it.label,50],[it.kw,30],[it.opt,20],[it.cl,10],[it.help,5]].map(([s,w])=>[fold(s),w]);let t=0;for(const w of ws){const h=f.find(([s])=>s.includes(w));if(!h)return 0;t+=h[1]}const l=f[0][0],p=ws.join(' ');return t+(l===p?100:l.startsWith(p)?50:0)};
+ const showCat=id=>{sCat=id;tabs.forEach(t=>t.dataset.category===id?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));panels.forEach(p=>p.hidden=p.dataset.panel!==id);CT.scrollTop=0};
+ const endSearch=(restore=true)=>{I.value='';$('#sclr').hidden=true;L.hidden=true;L.replaceChildren();ST.textContent='';sRes=[];I.setAttribute('aria-expanded','false');I.removeAttribute('aria-activedescendant');tabs.forEach(t=>delete t.dataset.count);if(!sSearching)return;sSearching=false;showCat(sCat);if(restore)CT.scrollTop=sScroll};
+ const pick=i=>{if(!sRes.length)return I.removeAttribute('aria-activedescendant');sAct=(i+sRes.length)%sRes.length;$$('[role=option]',L).forEach(o=>o.setAttribute('aria-selected',String(+o.dataset.i===sAct)));I.setAttribute('aria-activedescendant','sr-'+sAct);$('#sr-'+sAct).scrollIntoView({block:'nearest'})};
+ const search=()=>{const ws=fold(I.value).split(/\s+/).filter(Boolean);$('#sclr').hidden=!I.value;if(!ws.length)return endSearch();if(!sSearching){sScroll=CT.scrollTop;sSearching=true}
+  const hits=idx().map(it=>({...it,s:score(it,ws)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s),g=new Map();hits.forEach(h=>g.set(h.cat,[...(g.get(h.cat)||[]),h]));sRes=[...g.values()].flat();
+  L.replaceChildren(...[...g.values()].map(items=>{const d=document.createElement('div');d.setAttribute('role','group');d.setAttribute('aria-label',items[0].cl);const h=document.createElement('div');h.className='rg';h.setAttribute('aria-hidden','true');h.textContent=items[0].cl;
+   d.append(h,...items.map(it=>{const i=sRes.indexOf(it),o=document.createElement('div');o.className='res';o.id='sr-'+i;o.dataset.i=i;o.setAttribute('role','option');const s=document.createElement('small');s.textContent=it.help.slice(0,140);const at=it.label.toLowerCase().indexOf(ws[0]),sp=document.createElement('span');
+    if(at<0)sp.textContent=it.label;else{const m=document.createElement('mark');m.textContent=it.label.slice(at,at+ws[0].length);sp.append(it.label.slice(0,at),m,it.label.slice(at+ws[0].length))}o.append(sp,s);return o}));return d}));
+  panels.forEach(p=>p.hidden=true);tabs.forEach(t=>{t.dataset.count=g.get(t.dataset.category)?.length??0;t.removeAttribute('aria-current')});L.hidden=!sRes.length;I.setAttribute('aria-expanded',String(sRes.length>0));
+  ST.textContent=sRes.length?sRes.length+' matching setting'+(sRes.length===1?'':'s'):'No settings match “'+I.value.trim()+'”. Try another word.';CT.scrollTop=0;pick(0)};
+ const jump=it=>{if(!it)return;endSearch(false);showCat(it.cat);$$('.is-found',S).forEach(r=>r.classList.remove('is-found'));clearTimeout(flash);it.row.classList.add('is-found');flash=setTimeout(()=>it.row.classList.remove('is-found'),2000);
+  let t=it.row.querySelector('input,select,textarea,button');if(!t||t.disabled){t=it.row;t.tabIndex=-1}t.focus({preventScroll:true});it.row.scrollIntoView({block:'center'})};
+ I.addEventListener('input',search);
+ I.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='ArrowDown'&&sRes.length){e.preventDefault();pick(sAct+1)}else if(e.key==='ArrowUp'&&sRes.length){e.preventDefault();pick(sAct-1)}else if(e.key==='Enter'){e.preventDefault();jump(sRes[sAct])}else if(e.key==='Escape'&&I.value){e.preventDefault();e.stopPropagation();endSearch()}});
+ L.addEventListener('pointermove',e=>{const o=e.target.closest('[role=option]');if(o&&+o.dataset.i!==sAct)pick(+o.dataset.i)});L.addEventListener('mousedown',e=>e.preventDefault());L.addEventListener('click',e=>{const o=e.target.closest('[role=option]');if(o)jump(sRes[+o.dataset.i])});
+ $('#sclr').addEventListener('click',()=>{endSearch();I.focus()});tabs.forEach(t=>t.addEventListener('click',()=>{endSearch(false);showCat(t.dataset.category)}));
+ S.addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.matches('input,textarea,select,[contenteditable]')){e.preventDefault();I.focus()}});
+ $('#sclose').addEventListener('click',()=>S.close());S.addEventListener('click',e=>{if(e.target===S)S.close()});S.addEventListener('close',()=>{endSearch();$('#bset').focus()});
+ S._show=showCat}
+function openSettings(cat){const S=$('#settings');if(!S.open)S.showModal();S._show(cat||sCat);updateVaultUI();if(matchMedia('(pointer:coarse)').matches)$('#snav [aria-current]')?.focus();else $('#sq').focus()}
+$('#bset').onclick=()=>openSettings();
+function updateVaultUI(){const s=$('#vstat');if(!s)return;s.textContent=KEY?'🔓 Unlocked. Encrypted file names are visible and new uploads can be encrypted.':'🔒 Locked. Unlock with your passphrase, or set one up if you have not used encryption yet.';$('#v-btn').textContent=KEY?'Lock now':'Unlock or set up'}
+function gallery(){const m=effMode(),q=fold(thq),l=allThemes().filter(t=>(thf==='all'||thf===t.mode||t.fam===thf||(thf==='custom'&&t.custom))&&fold(t.name).includes(q));
+ $('#thgrid').innerHTML=l.map(t=>{const v=vars(t,m,false);return'<button type="button" class="thc" data-t="'+t.id+'" aria-pressed="'+(t.id===P.theme)+'" style="--pb:'+v['--bg']+';--ps:'+v['--surface']+';--pt:'+v['--tx']+';--pa:'+v['--ac']+'"><span class="pv"><i></i></span><span>'+esc(t.name)+(t.id===P.theme?' ✓':'')+'</span></button>'}).join('')||'<p class="mut">No themes match.</p>';
+ $('#thcount').textContent=l.length+' theme'+(l.length===1?'':'s')}
+function accSel(){$$('#accsw .sw').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===P.accent)));if(P.accent)$('#acc-c').value=P.accent}
+function cbWarn(){const r=cr($('#cb-t').value,$('#cb-bg').value),r2=cr($('#cb-t').value,$('#cb-s').value),a=cr($('#cb-a').value,$('#cb-s').value),w=[];if(Math.min(r,r2)<4.5)w.push('Text on the background or surface has low contrast ('+Math.min(r,r2).toFixed(1)+':1, aim for 4.5:1). Try a darker or lighter text colour.');if(a<3)w.push('The accent is hard to see on the surface ('+a.toFixed(1)+':1).');$('#cb-w').textContent=w.join(' ')}
+function cbSave(){const n=$('#cb-n').value.trim()||'My theme',t={id:editId||'c-'+rnd(),name:n.slice(0,40),mode:$('#cb-m').value,bg:$('#cb-bg').value,surface:$('#cb-s').value,text:$('#cb-t').value,accent:$('#cb-a').value,fam:'custom',custom:1};
+ const i=C.findIndex(x=>x.id===t.id);if(i>=0)C[i]=t;else C.push(t);LS('cs_themes',C);editId=t.id;P.theme=t.id;savePrefs();applyAppearance();gallery();cbList();toast('Theme saved')}
+function cbList(){$('#cbl').innerHTML=C.length?C.map(t=>'<div class="rowf" style="padding:4px 0"><span style="flex:1">'+esc(t.name)+'</span><button type="button" data-cb="edit" data-id="'+t.id+'">Edit</button><button type="button" data-cb="dup" data-id="'+t.id+'">Duplicate</button><button type="button" class="dng" data-cb="del" data-id="'+t.id+'">Delete</button></div>').join(''):'<span class="mut">No custom themes yet.</span>'}
+/* ---------- boot ---------- */
+applyAppearance();initSettings();$('#build').textContent=buildText();render();$('#boot').remove();
 </script></body></html>
