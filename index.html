@@ -69,10 +69,13 @@ async function api(url,tok,o={}){const r=await fetch(url,{...o,headers:{Authoriz
 function getToken(hint){return new Promise((res,rej)=>{
  if(!cid)return rej(new Error('Enter your Google client ID first.'));
  if(!window.google)return rej(new Error('Google sign-in script not loaded. Check your connection.'));
- google.accounts.oauth2.initTokenClient({client_id:cid,scope:SC,hint,prompt:hint?'':'select_account',
+ google.accounts.oauth2.initTokenClient({client_id:cid,scope:SC,hint,prompt:hint?'':'select_account consent',
   callback:r=>r.error?rej(new Error(r.error_description||r.error)):res(r),error_callback:e=>rej(new Error(e.type))}).requestAccessToken()})}
 async function quota(a){const q=(await api('https://www.googleapis.com/drive/v3/about?fields=storageQuota',a.token)).storageQuota;a.limit=+q.limit||0;a.usage=+q.usage}
-async function connect(hint){try{const r=await getToken(hint),u=await api('https://www.googleapis.com/oauth2/v3/userinfo',r.access_token);
+async function connect(hint){try{const r=await getToken(hint);
+ if(!google.accounts.oauth2.hasGrantedAllScopes(r,...SC.split(' ')))throw new Error('Drive access was not granted. On the Google permission screen, tick the box for "See, edit, create and delete only the specific Google Drive files you use with this app", then try again.');
+ const
+ u=await api('https://www.googleapis.com/oauth2/v3/userinfo',r.access_token);
  let a=accts.find(x=>x.email===u.email);if(!a)accts.push(a={email:u.email});
  a.token=r.access_token;a.exp=Date.now()+r.expires_in*1000-60000;await quota(a);save();await sync();toast('Connected '+u.email)}catch(e){toast(e.message)}}
 async function sync(){const out=[];
